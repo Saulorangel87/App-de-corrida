@@ -3,6 +3,7 @@ import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { cors } from "hono/cors";
 import { HTTPException } from "hono/http-exception";
+import { routePath } from "hono/route";
 import { sql } from "drizzle-orm";
 import type { Database } from "@passo/db";
 import { rateLimitConfig } from "./config";
@@ -102,7 +103,7 @@ export function createApp(deps: AppDeps) {
     logger.info("request", {
       requestId,
       method: c.req.method,
-      path: c.req.routePath,
+      path: routePath(c),
       status: c.res.status,
       ms: Date.now() - start,
     });
