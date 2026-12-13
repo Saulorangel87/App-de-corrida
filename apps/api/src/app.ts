@@ -100,10 +100,12 @@ export function createApp(deps: AppDeps) {
     const start = Date.now();
     await next();
     // Só método, rota e status: sem query string (pode ter dados).
+    // Índice -1: a última rota casada (a do handler). No hono 5 o índice
+    // atual volta ao deste middleware depois do next(), o que daria "/*".
     logger.info("request", {
       requestId,
       method: c.req.method,
-      path: routePath(c),
+      path: routePath(c, -1),
       status: c.res.status,
       ms: Date.now() - start,
     });

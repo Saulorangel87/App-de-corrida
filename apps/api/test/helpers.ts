@@ -2,7 +2,7 @@ import postgres from "postgres";
 import { createDb } from "@passo/db";
 import { createApp } from "../src/app";
 import { rateLimitConfig } from "../src/config";
-import { createLogger } from "../src/lib/logger";
+import { createLogger, type Logger } from "../src/lib/logger";
 import { memoryMailer } from "../src/lib/mailer";
 import type { PushSender, VapidConfig } from "../src/services/push-service";
 import { API_ROLE_PASSWORD } from "./global-setup";
@@ -29,7 +29,13 @@ const relaxed = {
 } satisfies typeof rateLimitConfig;
 
 export function makeApp(
-  options: { rateLimits?: typeof rateLimitConfig; production?: boolean; vapid?: VapidConfig; pushSender?: PushSender } = {},
+  options: {
+    rateLimits?: typeof rateLimitConfig;
+    production?: boolean;
+    vapid?: VapidConfig;
+    pushSender?: PushSender;
+    logger?: Logger;
+  } = {},
 ) {
   const { db, close } = createDb(apiUrl(), { max: 5 });
   const mailer = memoryMailer();
@@ -38,7 +44,7 @@ export function makeApp(
   const app = createApp({
     db,
     mailer,
-    logger: createLogger({ silent: true }),
+    logger: options.logger ?? createLogger({ silent: true }),
     production: options.production ?? false,
     frontendUrl: FRONT,
     sessionSecret: "test-secret-test-secret-test-secret-123",
