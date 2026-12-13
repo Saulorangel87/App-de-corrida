@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { createLogger, describeError } from "../src/lib/logger";
+import { createLogger, describeError, type Logger } from "../src/lib/logger";
 import { memoryMailer, throttledMailer } from "../src/lib/mailer";
+import { FRONT, makeApp } from "./helpers";
 
 // Endurecimento da auditoria de segurança (2026-10-11).
 
@@ -48,5 +49,26 @@ describe("limite de e-mails por destinatário", () => {
     t += 61_000;
     await mailer.send(mail("vitima@exemplo.com"));
     expect(inner.sent.filter((m) => m.to === "vitima@exemplo.com")).toHaveLength(4);
+  });
+});
+
+describe("log de requisição", () => {
+  it("grava a rota do handler (não a do middleware) e nunca a query string", async () => {
+    const lines: Record<string, unknown>[] = [];
+    const logger: Logger = {
+      info: (event, fields) => void lines.push({ event, ...fields }),
+      warn: () => {},
+      error: () => {},
+    };
+    const t = makeApp({ logger });
+    try {
+      await t.app.request("/health");
+      await t.request("GET", "/history?from=2026-01-01");
+      await t.app.request("/api/v1/workouts/123", { headers: { origin: FRONT } });
+      const paths = lines.filter((l) => l.event === "request").map((l) => l.path);
+      expect(paths).toEqual(["/health", "/api/v1/history", "/api/v1/workouts/:id"]);
+    } finally {
+      await t.close();
+    }
   });
 });
