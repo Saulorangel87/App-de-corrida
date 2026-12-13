@@ -18,7 +18,7 @@
     "@passo/shared": "workspace:*",
     "argon2": "^0.45.2",
     "drizzle-orm": "^0.45.4",
-    "hono": "^4.13.23",
+    "hono": "^5.0.1",
     "hono-rate-limiter": "^0.5.4",
     "postgres": "^4.3.0",
     "resend": "^6.43.1",
