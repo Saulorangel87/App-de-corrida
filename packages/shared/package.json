@@ -16,7 +16,7 @@
     ".": "./src/index.ts"
   },
   "devDependencies": {
-    "tsx": "^4.19.2",
-    "@types/node": "^22.20.7"
+    "tsx": "^4.23.16",
+    "@types/node": "^22.20.8"
   }
 }
